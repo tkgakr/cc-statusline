@@ -31,7 +31,7 @@ DIR=$(echo "$input" | jq -r '.workspace.current_dir // empty')
 if [ -z "$DIR" ] || [ "$DIR" = "null" ]; then
     DIR="$HOME"
 fi
-DISPLAY_DIR=$(printf '%s\n' "$DIR" | sed "s|^$HOME|~|")
+DISPLAY_DIR="${DIR/#$HOME/~}"
 
 
 # Git info
@@ -46,7 +46,6 @@ fi
 normalize_pct() {
     local p="$1"
     case "$p" in ''|*[!0-9]*) p=0 ;; esac
-    [ "$p" -lt 0 ] && p=0
     [ "$p" -gt 100 ] && p=100
     echo "$p"
 }

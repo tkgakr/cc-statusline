@@ -1,21 +1,23 @@
 # Claude Code Status Line
 
 Claude Code の下部に表示されるカスタムステータスラインスクリプトです。
-現在のフォルダパス、Git リポジトリ情報、コンテキストウィンドウの使用状況を 3 行で表示します。
+現在のフォルダパス、Git リポジトリ情報、コンテキストウィンドウの使用状況、レートリミットを 3 行で表示します。
 
 ## 表示内容
 
 ```
 📂 ~/path/to/directory
 🐙 repo-name 🌿 branch-name
-[Model] ██████░░░░ 60%
+[Model] ██████░░░░ 60% | 5h ██░░░░░░░░ 23% @21:50 | 7d ███████░░░ 71% @Tue, 08:06
 ```
 
 | 行 | 内容 |
 | --- | --- |
 | 1 行目 | 現在の作業ディレクトリ（`~` 始まり） |
 | 2 行目 | Git リポジトリ名とブランチ名（Git リポジトリ内の場合のみ） |
-| 3 行目 | モデル名 + コンテキストウィンドウ使用率のプログレスバー |
+| 3 行目 | モデル名 + コンテキストウィンドウ使用率 + レートリミット（5h / 7d） |
+
+レートリミットは Claude.ai Pro/Max アカウントでセッション開始後に表示されます。各ウィンドウのリセット時刻を `@hh:mm`（5h）および `@day, hh:mm`（7d）で表示します。
 
 プログレスバーは使用率に応じて色が変化します:
 
@@ -71,7 +73,7 @@ chmod +x ~/.claude/statusline.sh
 モック入力でスクリプトを単体テストできます。
 
 ```bash
-echo '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/Users/you/project"},"context_window":{"used_percentage":42}}' | ~/.claude/statusline.sh
+echo '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/Users/you/project"},"context_window":{"used_percentage":42},"rate_limits":{"five_hour":{"used_percentage":23.5,"resets_at":1742561400},"seven_day":{"used_percentage":71.2,"resets_at":1742857600}}}' | ~/.claude/statusline.sh
 ```
 
 ## ステータスラインの仕組み
@@ -89,6 +91,7 @@ Claude Code はステータスラインスクリプトを実行し、**stdin 経
 - セッション経過時間の追加 (`cost.total_duration_ms`)
 - クリック可能なリンク (OSC 8 エスケープシーケンス)
 - Git のステージング/変更ファイル数の表示
+- レートリミットのリセット時刻表示形式の変更（`format_day_hhmm` 関数を編集）
 
 利用可能なデータフィールド等、詳細は [公式ドキュメント](https://code.claude.com/docs/ja/statusline) を参照してください。
 

@@ -15,6 +15,12 @@ if [ -z "$input" ]; then
     exit 0
 fi
 
+# 壊れた JSON は以降の jq エラーを避けるため即終了する
+if ! printf '%s' "$input" | jq empty >/dev/null 2>&1; then
+    printf "Failed to parse statusline input from Claude Code."
+    exit 0
+fi
+
 CYAN='\033[36m'; GREEN='\033[32m'; YELLOW='\033[33m'; RED='\033[31m'; RESET='\033[0m'
 
 # モデル
